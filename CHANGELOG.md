@@ -13,6 +13,8 @@ This canonical history records release facts supported by the supplied `CHANGELO
 
 ## [Unreleased]
 
+- **Ops — Redis container upgrade** — host script [upgrade-stack-redis.sh](scripts/upgrade-stack-redis.sh): sync prod compose, pull image, recreate `redis`, health + PHP probe; see [CACHE_OPERATIONS.md](docs/en/runbooks/CACHE_OPERATIONS.md).
+- **Ops — same-host IMAP and SMTP** — [IMAP_SAME_HOST.md](docs/en/runbooks/IMAP_SAME_HOST.md): when CMS Docker and the mail stack share a host and mail ports are not forwarded (WireGuard only), keep the public hostnames in settings and redirect TCP 993 plus the SMTP port (587 or 465) to the local listeners. Production still rejects loopback and private IMAP hosts.
 - **It.101 public form builder** — [ITERATION_101](docs/en/ITERATION_101.md): flat-file definitions (`forms:manage`, `/forms`), presets, `[form]` / `form-embed` island, public submit API → Message Desk; Origin `it.101.form_builder`.
 - **Agent assistant — SEO / OpenRouter / Ollama homelab (It.75 ops)** — [AGENT_OPERATIONS.md](docs/en/runbooks/AGENT_OPERATIONS.md)
   - **Backend:** orchestrator seeds `content.read` snapshot before the LLM loop; OpenAI-compatible multi-step tools use proper `assistant` + `tool` messages (fixes **503** on `execute` with OpenRouter / `gpt-4o-mini` after the first tool call).

@@ -50,6 +50,15 @@ After upgrading to a release with Redis support:
 4. Admin → Settings → Hybrid Engine → confirm cache probe shows **redisCache: available** and active driver **redis** or **auto**.
 5. Leave `engine.cacheDriver` at **`auto`** unless you require Redis-only persistence (`redis`).
 
+**Redis image only** (new `redis:…` tag in compose, data kept in `$STACK_DIR/redis-data`):
+
+```bash
+STACK_DIR=/var/lib/docker/compose/paginiumcms \
+  "$APP_ROOT/scripts/upgrade-stack-redis.sh" --sync-compose
+```
+
+`--sync-compose` copies `docs/deploy/docker-compose.prod.yml` into the stack dir, then `pull` + `--force-recreate redis`. Use `--no-pull` to recreate without fetching. Script: [upgrade-stack-redis.sh](../../scripts/upgrade-stack-redis.sh).
+
 Local dev with Redis: `docker compose --profile cache up -d` (see root `docker-compose.yml`).
 
 ---

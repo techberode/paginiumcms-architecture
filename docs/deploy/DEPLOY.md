@@ -121,7 +121,7 @@ cd ..
 "$STACK_DIR/stack.sh" up -d --build
 ```
 
-The production compose merge (`docs/deploy/docker-compose.prod.yml`) includes a **Redis** service and sets `REDIS_HOST=redis` on PHP. The prod file must **`profiles: !reset []`** on `redis` — the base `docker-compose.yml` tags Redis with profile `cache` for local dev; without reset, **`stack.sh up -d` never starts Redis** and the admin probe reports *extension loaded but connection to redis:6379 failed*. After copying the prod override, run **`stack.sh build php`** (ext-redis), then **`stack.sh up -d`**. Verify **Settings → Hybrid Engine → cache probe** (`redisCache: available`). See [CACHE_OPERATIONS.md](../en/runbooks/CACHE_OPERATIONS.md).
+The production compose merge (`docs/deploy/docker-compose.prod.yml`) includes a **Redis** service and sets `REDIS_HOST=redis` on PHP. The prod file must **`profiles: !reset []`** on `redis` — the base `docker-compose.yml` tags Redis with profile `cache` for local dev; without reset, **`stack.sh up -d` never starts Redis** and the admin probe reports *extension loaded but connection to redis:6379 failed*. After copying the prod override, run **`stack.sh build php`** (ext-redis), then **`stack.sh up -d`**. Verify **Settings → Hybrid Engine → cache probe** (`redisCache: available`). See [CACHE_OPERATIONS.md](../en/runbooks/CACHE_OPERATIONS.md). To refresh only the Redis container image after a tag bump: `"$APP_ROOT/scripts/upgrade-stack-redis.sh" --sync-compose` (see runbook).
 
 **Redis password and container limits (ISS-204):** set `REDIS_PASSWORD` in the **stack** `.env` (next to `APP_ROOT`, not only in `$APP_ROOT/.env`) — compose passes the same value to `redis-server --requirepass` and to PHP (`environment` overrides `env_file`), so both sides always agree; empty = no auth (Redis is not published on the host). The override also sets `mem_limit` / `cpus` / `pids_limit` and `no-new-privileges` on PHP, nginx and Redis; tune with `PHP_MEM_LIMIT` (default `3g`, enough for in-container `npm run build:prod`), `PHP_CPUS`, `PHP_PIDS_LIMIT`, `NGINX_MEM_LIMIT`. The PHP code mount stays read-write because admin self-update builds inside the container.
 
@@ -442,6 +442,7 @@ If version is stale but files updated:
 | **Log export** (txt/zip/pdf) fails silently or toast only | Uncaught export error (often **missing `ext-zip`** on non-Docker PHP), or JSON error body parsed as blob on older FE | `docker compose exec php php -m \| grep -i zip` or host `php -m`; rebuild PHP image from `docker/php/Dockerfile`. Admin UI should return **503** with message on current builds ([ISS-176](../ISSUES.md#iss-176)). |
 | Dashboard banner hammers GitHub every navigation | Misread of old docs — current UI is **one check per session** + manual Recheck | Set **Remote version check interval** to `0` unless you want stale hints only. |
 | Deploy fails: **Need to specify how to reconcile divergent branches** | Local `main` on the server diverged from GitHub; old script used `git pull` | On host: `git fetch origin && git checkout main && git reset --hard origin/main`, then re-run deploy. **`deploy-instance-update.sh`** now uses `git reset --hard origin/<branch>` for `GIT_REF=origin/*` (no merge on server). Prefer release **tags** for production. |
+| Admin **Mail** **503** in tens of ms; PHP container `ssl://mail…:993` returns **errno 111**, or send returns **503** `Could not send mail.` | IMAP or SMTP name resolves to the edge public IP and that port is not forwarded. The container is not on WireGuard. Production rejects a loopback or LAN **IMAP** host | Same-host redirect for **993** and the SMTP port (**587** or **465**): [IMAP_SAME_HOST.md](../en/runbooks/IMAP_SAME_HOST.md). |
 
 ## 13. Upgrade, backup, and rollback
 
@@ -553,3 +554,4 @@ The admin `/playground` route is **off by default**. SUPER_ADMIN enables it in S
 - [NGINX_API.md](./NGINX_API.md) — reverse proxy
 - [CRON.md](./CRON.md) — scheduler and worker
 - [DEMO_DEPLOY.md](./DEMO_DEPLOY.md) — demo profile
+- [IMAP_SAME_HOST.md](../en/runbooks/IMAP_SAME_HOST.md) — Dovecot and SMTP on the CMS host when mail ports are WireGuard-only

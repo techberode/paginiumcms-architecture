@@ -96,8 +96,8 @@ The public endpoint uses a field allow-list. It must not serialize a whole group
 | `content` | pagination, default status, autosave, lock TTL | ADMIN+ |
 | `maintenance` | coming-soon/maintenance modes | ADMIN+ |
 | `editor` | editor, spellcheck, tab size | ADMIN+ |
-| `smtp` | mail transport | ADMIN+, secret fields |
-| `imap` | domain IMAP inbox (`enabled`, host, `listLimit`, `appendSentOnSend`, …) | ADMIN+, secret mailbox passwords |
+| `smtp` | mail transport. Same-host send without a router forward uses the SMTP port redirect in [IMAP_SAME_HOST.md](../runbooks/IMAP_SAME_HOST.md) | ADMIN+, secret fields |
+| `imap` | domain IMAP inbox (`enabled`, host, `listLimit`, `appendSentOnSend`, …). Production host must stay a public name on the CMS domain; same-host Dovecot without a router forward is [IMAP_SAME_HOST.md](../runbooks/IMAP_SAME_HOST.md) | ADMIN+, secret mailbox passwords |
 | `notifications` | toast and UI behavior | ADMIN+; only a safe public slice |
 | `connectors` | email, ntfy, Discord, Telegram, webhook | ADMIN+, secret credentials |
 | `monitoring` | incidents and scheduled reports | ADMIN+ |
