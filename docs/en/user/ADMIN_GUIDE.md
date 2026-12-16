@@ -215,6 +215,8 @@ Both features default **off** and send data only when enabled. They never publis
 
 Long assistant runs need **`worker:process`** cron (see §12). Runbook: [AGENT_OPERATIONS.md](../runbooks/AGENT_OPERATIONS.md).
 
+**Public chat (It.103b)** is a different switch: **Settings → Public AI chat**. Leave it off unless the site should show `[widget type="ai-chat" /]`. Answers use the FAQ lines and published pages only. `shared` may call the same model, but never the admin tools. **Allow handoff to Messages** files the visitor question on the message desk; it does not keep a full transcript. Limits and the placeholder address are in the runbook.
+
 ## 12. Scheduler and jobs
 
 The scheduler UI displays defined jobs; actual execution depends on cron/worker processes. Monitor last run, next run, duration, lock, and last error.

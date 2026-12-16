@@ -7,6 +7,7 @@ import { PricingTableIsland } from './PricingTableIsland';
 import { StatsRowIsland } from './StatsRowIsland';
 import { BeforeAfterIsland } from './BeforeAfterIsland';
 import { PublicFormIsland } from './PublicFormIsland';
+import { PublicChatIsland } from './PublicChatIsland';
 import type { IslandProps } from './publicIslandDefinitions';
 
 export type PublicIslandComponent = React.ComponentType<{ attrs: IslandProps; innerHtml?: string }>;
@@ -39,6 +40,7 @@ export const PUBLIC_ISLANDS: Record<string, PublicIslandComponent> = {
   'stats-row': StatsRowIsland,
   'before-after': BeforeAfterIsland,
   'form-embed': PublicFormIsland,
+  'ai-chat': PublicChatIsland,
 };
 
 export function PublicIslandHost({

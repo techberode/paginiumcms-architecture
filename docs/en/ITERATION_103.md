@@ -1,6 +1,6 @@
 # Iteration 103 — AI assistant expansion (admin polish + public chat widget)
 
-> **Status:** 🟡 **103a shipped** (keywords, tags, category, newsletter snippet). **103b** public chat widget still planned.  
+> **Status:** ✅ **103a** and **103b** shipped. Public chat stays off until `agentPublicChat.enabled`.  
 > **Priority:** 🔵 (admin polish **103a**) · 🟡 P2 (public widget **103b** — optional product slice)  
 > **Depends on:** [It.75](ITERATION_75.md) (shipped `beta.88`), [It.93o](ITERATION_93.md) (staff/desk/messages), [It.67](ITERATION_67.md) (CSP/sandbox), [It.29](ITERATION_29.md) (queue)  
 > **Commercial benchmark (non-integration):** [Elfsight AI Chatbot](https://elfsight.com/ai-chatbot-widget/) — embeddable site assistant with branding, FAQ-style answers, and lead capture; Paginium should offer a **first-party**, self-hosted equivalent tied to flat-file content and existing Messages/desk flows.
@@ -157,10 +157,10 @@ agentPublicChat:
 
 **103b**
 
-- [ ] Public widget behind `agentPublicChat.enabled`, default off.
-- [ ] Retrieval restricted to published content; security review checklist.
-- [ ] Rate limit + budget documented for operators.
-- [ ] Optional handoff to Messages documented in admin guide.
+- [x] Public widget behind `agentPublicChat.enabled`, default off.
+- [x] Retrieval restricted to published content; security review checklist.
+- [x] Rate limit + budget documented for operators.
+- [x] Optional handoff to Messages documented in admin guide.
 
 ## Related
 

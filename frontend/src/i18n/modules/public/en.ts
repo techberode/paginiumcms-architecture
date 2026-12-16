@@ -49,6 +49,17 @@ export const publicEn: MessageTree = {
     serverErrorBody: 'We could not render this page. Try again later or return to the home page.',
     pageNotFound: 'Page “:slug” does not exist.',
   },
+  aiChat: {
+    title: 'Ask about this site',
+    welcome: 'Answers come from published pages. A person can take over if you ask.',
+    message: 'Your question',
+    send: 'Send',
+    handoff: 'Leave this for the team',
+    handedOff: 'Sent. The site team can see it in Messages.',
+    name: 'Name (optional)',
+    email: 'Email',
+    failed: 'Could not send. Try again later.',
+  },
   formBuilder: {
     submit: 'Send',
     sent: 'Thank you — we received your message.',

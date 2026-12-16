@@ -47,6 +47,11 @@ export const PUBLIC_ISLAND_DEFINITIONS: PublicIslandDefinition[] = [
     ],
   },
   {
+    id: 'ai-chat',
+    legacyClasses: ['pg-island--ai-chat'],
+    attrs: [{ htmlAttr: 'data-title', propKey: 'title' }],
+  },
+  {
     id: 'before-after',
     legacyClasses: ['pg-before-after'],
     attrs: [

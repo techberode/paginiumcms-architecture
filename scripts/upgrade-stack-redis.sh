@@ -73,7 +73,20 @@ if [[ "$SYNC_COMPOSE" -eq 1 ]]; then
     exit 1
   fi
   echo "→ copy compose override: $PROD_SRC → $PROD_OVERRIDE"
-  install -m 640 "$PROD_SRC" "$PROD_OVERRIDE"
+  if install -m 640 "$PROD_SRC" "$PROD_OVERRIDE" 2>/dev/null; then
+    :
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    sudo install -m 640 -o root -g www-data "$PROD_SRC" "$PROD_OVERRIDE" 2>/dev/null \
+      || sudo install -m 640 "$PROD_SRC" "$PROD_OVERRIDE"
+  elif command -v sudo >/dev/null 2>&1; then
+    echo "→ $PROD_OVERRIDE is not writable — sudo will ask for your password" >&2
+    sudo install -m 640 -o root -g www-data "$PROD_SRC" "$PROD_OVERRIDE" 2>/dev/null \
+      || sudo install -m 640 "$PROD_SRC" "$PROD_OVERRIDE"
+  else
+    echo "Cannot write $PROD_OVERRIDE (permission denied). Run:" >&2
+    echo "  sudo install -m 640 $PROD_SRC $PROD_OVERRIDE" >&2
+    exit 1
+  fi
 fi
 
 if [[ ! -f "$PROD_OVERRIDE" ]]; then
@@ -105,7 +118,11 @@ if echo "$CONFIG_OUT" | grep -A30 '^  redis:' | grep -E 'published: "6379"|0\.0\
   exit 1
 fi
 
-IMAGE_LINE="$(echo "$CONFIG_OUT" | awk '/^  redis:/{f=1} f&&/^[a-z]/&&/^  redis:/!{if(/^  [a-z]/&&/^  redis:/!)f=0} f&&/image:/{print; exit}')"
+IMAGE_LINE="$(printf '%s\n' "$CONFIG_OUT" | awk '
+  /^  redis:/ { in_redis=1; next }
+  in_redis && /^  [a-z]/ { exit }
+  in_redis && /image:/ { print; exit }
+')"
 echo "→ target image: ${IMAGE_LINE:-unknown}"
 
 if [[ "$DO_PULL" -eq 1 ]]; then

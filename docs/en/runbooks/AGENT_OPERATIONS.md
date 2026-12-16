@@ -150,7 +150,24 @@ Development / `APP_ENV=local`: the guard allows HTTP and private IPs for local t
 
 ---
 
-## 8. Related documents
+## 8. Public chat widget (It.103b)
+
+Separate from the admin assistant. Settings group **Public AI chat** (`agentPublicChat`). Default **off**.
+
+| Control | What it does |
+|---------|----------------|
+| `enabled` | Off: `[widget type="ai-chat" /]` renders nothing and `POST /api/public/ai-chat/message` and `/handoff` return **503**. |
+| `provider=none` | Answer from the FAQ lines, then published page/article excerpts. No model call. |
+| `provider=shared` | One completion on the CMS assistant model. The request sends **no tools**. The assistant itself must be enabled with a provider. |
+| `dailyMessageLimit` | UTC-day cap for questions and handoffs. `0` = no cap. Counters live in `data/agent/public-chat-counters.json`. Message text is not stored there. |
+| `maxMessagesPerSession` | Cap for one browser session id. |
+| `allowHandoffToDesk` | Writes a row on the existing Message Desk (`subject` = Public site chat). |
+| `leadCapture` | `none` stores `chat-visitor@localhost`. `optional_email` / `required_email` use the visitor address when it is valid. |
+| `faq` | One `question \| answer` pair per line. Matched before retrieval and before any model call. |
+
+Place the widget with `[widget type="ai-chat" /]` on a published page. The public API is anonymous (same CSRF exemption class as the contact form) and still goes through the body firewall. Retrieval reads only `pages/` and `articles/` with status `published`. Drafts, `data/`, and `..` paths are dropped. Visitor text is passed through `LogSanitizer` and is not written to the audit log.
+
+## 9. Related documents
 
 - [NGINX_API.md](../deploy/NGINX_API.md) — same-origin proxy and location ordering  
 - [RELEASE_2_1_0_BETA_88.md](../RELEASE_2_1_0_BETA_88.md) — release operator notes  

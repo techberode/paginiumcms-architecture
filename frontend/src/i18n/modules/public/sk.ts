@@ -49,6 +49,17 @@ export const publicSk: MessageTree = {
     serverErrorBody: 'Stránku sa nepodarilo zobraziť. Skúste to neskôr alebo prejdite na úvod.',
     pageNotFound: 'Stránka „:slug“ neexistuje.',
   },
+  aiChat: {
+    title: 'Opýtať sa na tento web',
+    welcome: 'Odpovede sú z publikovaných stránok. Človek môže prevziať otázku, keď o to požiadate.',
+    message: 'Vaša otázka',
+    send: 'Odoslať',
+    handoff: 'Nechať to tímu',
+    handedOff: 'Odoslané. Tím to uvidí v správach.',
+    name: 'Meno (voliteľné)',
+    email: 'E-mail',
+    failed: 'Nepodarilo sa odoslať. Skúste neskôr.',
+  },
   formBuilder: {
     submit: 'Odoslať',
     sent: 'Ďakujeme — správa bola prijatá.',

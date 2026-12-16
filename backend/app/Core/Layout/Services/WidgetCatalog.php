@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PaginiumCMS\Core\Layout\Services;
 
+use PaginiumCMS\Core\Agent\Services\PublicChatSettings;
 use PaginiumCMS\Core\Forms\Services\FormEmbedRenderer;
 use PaginiumCMS\Core\Media\Services\DamMediaUrl;
 use PaginiumCMS\Support\MapEmbedUrlGuard;
@@ -23,6 +24,7 @@ final class WidgetCatalog
     public function __construct(
         private ?WidgetDefinitionRepository $custom = null,
         private ?FormEmbedRenderer $formEmbed = null,
+        private ?PublicChatSettings $publicChat = null,
     ) {
     }
 
@@ -199,6 +201,7 @@ final class WidgetCatalog
             ], [
                 'id' => 'contact-lite',
             ]),
+            $this->type('ai-chat', true, [], []),
             $this->type('checklist', true, [
                 'title' => 'string',
                 'items' => 'string',
@@ -259,6 +262,7 @@ final class WidgetCatalog
             'bar-chart',
             'form-cta',
             'form-embed',
+            'ai-chat',
             'checklist',
             'stat-duo',
         ];
@@ -310,6 +314,7 @@ final class WidgetCatalog
             'bar-chart' => $this->renderBarChart($attrs),
             'form-cta' => $this->renderFormCta($attrs),
             'form-embed' => $this->renderFormEmbed($attrs),
+            'ai-chat' => $this->renderAiChat(),
             'checklist' => $this->renderChecklist($attrs),
             'stat-duo' => $this->renderStatDuo($attrs),
             default => '[widget' . $rawAttrs . ']' . $inner . ($inner === '' ? '' : '[/widget]'),
@@ -657,9 +662,19 @@ final class WidgetCatalog
             . '</div>';
     }
 
-    /**
-     * @param array<string, string> $attrs
-     */
+    private function renderAiChat(): string
+    {
+        if ($this->publicChat === null || !$this->publicChat->isEnabled()) {
+            return '';
+        }
+
+        $title = $this->publicChat->widgetTitle();
+
+        return '<section class="pg-island pg-island--ai-chat" data-island="ai-chat"'
+            . ($title !== '' ? ' data-title="' . $this->e($title) . '"' : '')
+            . '></section>';
+    }
+
     /**
      * @param array<string, string> $attrs
      */

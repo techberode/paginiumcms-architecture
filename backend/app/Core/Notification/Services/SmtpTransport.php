@@ -48,7 +48,7 @@ final class SmtpTransport
 
         try {
             $this->expect($socket, [220]);
-            $this->command($socket, 'EHLO paginiumcms.local');
+            $this->command($socket, 'EHLO ' . $this->ehloName());
             $this->expect($socket, [250]);
 
             if ($this->encryption === 'tls') {
@@ -57,7 +57,7 @@ final class SmtpTransport
                 if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
                     return false;
                 }
-                $this->command($socket, 'EHLO paginiumcms.local');
+                $this->command($socket, 'EHLO ' . $this->ehloName());
                 $this->expect($socket, [250]);
             }
 
@@ -101,6 +101,19 @@ final class SmtpTransport
         if (!in_array($code, $codes, true)) {
             throw new \RuntimeException('SMTP error: ' . trim($response));
         }
+    }
+
+    /**
+     * EHLO hostname. Use the configured SMTP host instead of a name that is not in DNS.
+     */
+    private function ehloName(): string
+    {
+        $host = trim($this->host);
+        if ($host !== '' && !str_contains($host, ' ') && !str_contains($host, '..')) {
+            return $host;
+        }
+
+        return 'localhost';
     }
 
     /** @param resource $socket */

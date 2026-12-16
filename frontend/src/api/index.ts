@@ -53,6 +53,7 @@ export * from './origin';
 export * from './playground';
 export * from './projectPlanner';
 export * from './publicForms';
+export * from './publicChat';
 export * from './queryIndex';
 export * from './redirects';
 export * from './registrationInvites';

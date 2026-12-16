@@ -59,6 +59,7 @@ final class CsrfMiddleware implements MiddlewareInterface
         '/api/auth/sso',
         '/api/contact',
         '/api/public/forms/',
+        '/api/public/ai-chat',
         '/api/public/staff',
         '/api/newsletter',
         '/api/analytics/pageview',

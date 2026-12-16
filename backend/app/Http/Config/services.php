@@ -121,6 +121,12 @@ use PaginiumCMS\Core\Translation\Services\TranslationService;
 use PaginiumCMS\Core\Translation\Services\TranslationSettings;
 use PaginiumCMS\Http\Controllers\Admin\ContentTranslationController;
 use PaginiumCMS\Core\Agent\Services\AgentSettings;
+use PaginiumCMS\Core\Agent\Services\PublicChatSettings;
+use PaginiumCMS\Core\Agent\Services\PublicChatBudgetStore;
+use PaginiumCMS\Core\Agent\Services\PublicContextRetriever;
+use PaginiumCMS\Core\Agent\Services\ContentIndexPublishedSearch;
+use PaginiumCMS\Core\Agent\Services\PublicChatService;
+use PaginiumCMS\Core\Agent\Services\SharedAgentPublicChatLlm;
 use PaginiumCMS\Core\Agent\Services\AgentBudgetStore;
 use PaginiumCMS\Core\Agent\Services\AgentProposalStore;
 use PaginiumCMS\Core\Agent\Services\AgentRunStore;
@@ -342,6 +348,7 @@ use PaginiumCMS\Http\Controllers\Admin\GdprController;
 use PaginiumCMS\Http\Controllers\Admin\FormController;
 use PaginiumCMS\Http\Controllers\Admin\RedirectController;
 use PaginiumCMS\Http\Controllers\Public\PublicFormController;
+use PaginiumCMS\Http\Controllers\Public\PublicChatController;
 use PaginiumCMS\Http\Controllers\Headless\HeadlessTokenController;
 use PaginiumCMS\Http\Controllers\Admin\SettingsController;
 use PaginiumCMS\Http\Controllers\Admin\TranslationController;
@@ -899,6 +906,33 @@ return [
 
     AgentSettings::class => create(AgentSettings::class)
         ->constructor(get(SettingsRepositoryInterface::class)),
+    PublicChatSettings::class => create(PublicChatSettings::class)
+        ->constructor(get(SettingsRepositoryInterface::class)),
+    PublicChatBudgetStore::class => create(PublicChatBudgetStore::class)
+        ->constructor(
+            get(FileReaderInterface::class),
+            get(FileWriterInterface::class)
+        ),
+    ContentIndexPublishedSearch::class => create(ContentIndexPublishedSearch::class)
+        ->constructor(get(ContentIndexService::class)),
+    PublicContextRetriever::class => create(PublicContextRetriever::class)
+        ->constructor(
+            get(ContentIndexPublishedSearch::class),
+            get(ContentRepositoryInterface::class)
+        ),
+    SharedAgentPublicChatLlm::class => create(SharedAgentPublicChatLlm::class)
+        ->constructor(
+            get(AgentSettings::class),
+            get(AgentLlmProviderRegistry::class)
+        ),
+    PublicChatService::class => create(PublicChatService::class)
+        ->constructor(
+            get(PublicChatSettings::class),
+            get(PublicContextRetriever::class),
+            get(PublicChatBudgetStore::class),
+            get(SharedAgentPublicChatLlm::class),
+            get(MessageRepositoryInterface::class)
+        ),
     AgentBudgetStore::class => create(AgentBudgetStore::class)
         ->constructor(
             get(FileReaderInterface::class),
@@ -1871,7 +1905,8 @@ return [
     WidgetCatalog::class => create(WidgetCatalog::class)
         ->constructor(
             get(WidgetDefinitionRepository::class),
-            get(FormEmbedRenderer::class)
+            get(FormEmbedRenderer::class),
+            get(PublicChatSettings::class)
         ),
     LatestPublishedArticlesProvider::class => create(LatestPublishedArticlesProvider::class)
         ->constructor(get(ContentIndexService::class)),
@@ -2680,6 +2715,11 @@ return [
     PublicFormController::class => create(PublicFormController::class)
         ->constructor(
             get(PublicFormService::class),
+            get(JsonResponder::class)
+        ),
+    PublicChatController::class => create(PublicChatController::class)
+        ->constructor(
+            get(PublicChatService::class),
             get(JsonResponder::class)
         ),
     RedirectController::class => create(RedirectController::class)

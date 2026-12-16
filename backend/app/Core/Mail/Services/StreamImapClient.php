@@ -365,11 +365,21 @@ final class StreamImapClient implements ImapClientInterface
         }
         $this->tag++;
         $tag = 'A' . $this->tag;
-        fwrite($stream, $tag . ' ' . $payload . "\r\n");
+        // LITERAL+ sends the message in the same write. Waiting for "+" and writing the
+        // body afterwards left the PHP TLS socket blocked for two read timeouts (~24s)
+        // even though Dovecot had already finished the APPEND.
+        if (str_ends_with($payload, '}')) {
+            $payload = substr($payload, 0, -1) . '+}';
+        }
+        $bytes = $tag . ' ' . $payload . "\r\n" . $literal;
+        $written = fwrite($stream, $bytes);
+        if ($written === false || $written < strlen($bytes)) {
+            throw new RuntimeException('IMAP APPEND failed.');
+        }
+        fflush($stream);
         while (true) {
             $line = $this->readLine();
             if (str_starts_with($line, '+')) {
-                fwrite($stream, $literal);
                 continue;
             }
             if (str_starts_with($line, $tag . ' OK')) {

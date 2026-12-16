@@ -53,9 +53,11 @@ After upgrading to a release with Redis support:
 **Redis image only** (new `redis:…` tag in compose, data kept in `$STACK_DIR/redis-data`):
 
 ```bash
-STACK_DIR=/var/lib/docker/compose/paginiumcms \
-  "$APP_ROOT/scripts/upgrade-stack-redis.sh" --sync-compose
+cd /var/www/paginiumcms.com   # server checkout (APP_ROOT from stack .env)
+STACK_DIR=/var/lib/docker/compose/paginiumcms ./scripts/upgrade-stack-redis.sh --sync-compose
 ```
+
+`docker-compose.prod.yml` under `$STACK_DIR` is often **root-owned**; `--sync-compose` uses `sudo install` when needed.
 
 `--sync-compose` copies `docs/deploy/docker-compose.prod.yml` into the stack dir, then `pull` + `--force-recreate redis`. Use `--no-pull` to recreate without fetching. Script: [upgrade-stack-redis.sh](../../scripts/upgrade-stack-redis.sh).
 

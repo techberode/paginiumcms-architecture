@@ -203,6 +203,20 @@ final class SettingsSchema
                     ['key' => 'timeoutSeconds', 'type' => 'int', 'label' => 'Provider timeout (seconds)', 'default' => 30, 'rules' => ['required', 'int', 'min:5', 'max:120']],
                 ],
             ],
+            'agentPublicChat' => [
+                'label' => 'Public AI chat',
+                'fields' => [
+                    ['key' => 'enabled', 'type' => 'bool', 'label' => 'Show public chat widget', 'default' => false, 'rules' => ['bool'], 'help' => 'Off = the shortcode renders nothing and POST /api/public/ai-chat/* returns 503. No visitor text is sent to a model.'],
+                    ['key' => 'widgetTitle', 'type' => 'string', 'label' => 'Widget title', 'default' => '', 'rules' => ['string', 'max:80'], 'help' => 'Shown on [widget type="ai-chat" /]. Empty uses the translated default.'],
+                    ['key' => 'welcomeMessage', 'type' => 'string', 'label' => 'Welcome message', 'default' => '', 'rules' => ['string', 'max:400'], 'help' => 'First line in the widget. Empty uses the translated default.'],
+                    ['key' => 'provider', 'type' => 'enum', 'label' => 'Answer mode', 'default' => 'none', 'options' => ['none', 'shared'], 'rules' => ['required', 'in:none,shared'], 'help' => 'none = published excerpts and the FAQ lines only. shared = the CMS AI assistant model, with no admin tools. The assistant must already be enabled.'],
+                    ['key' => 'dailyMessageLimit', 'type' => 'int', 'label' => 'Daily message budget', 'default' => 200, 'rules' => ['int', 'min:0', 'max:100000'], 'help' => '0 = no daily cap. Counts visitor questions and desk handoffs for the UTC day. Full transcripts are not stored.'],
+                    ['key' => 'maxMessagesPerSession', 'type' => 'int', 'label' => 'Messages per browser session', 'default' => 20, 'rules' => ['required', 'int', 'min:1', 'max:100']],
+                    ['key' => 'allowHandoffToDesk', 'type' => 'bool', 'label' => 'Allow handoff to Messages', 'default' => true, 'rules' => ['bool'], 'help' => 'On = the visitor can leave the question on the existing message desk. Off = no desk write.'],
+                    ['key' => 'leadCapture', 'type' => 'enum', 'label' => 'Email on handoff', 'default' => 'none', 'options' => ['none', 'optional_email', 'required_email'], 'rules' => ['required', 'in:none,optional_email,required_email'], 'help' => 'none = desk row uses a placeholder address. optional_email = store a valid address when the visitor types one. required_email = handoff needs a valid address.'],
+                    ['key' => 'faq', 'type' => 'string', 'label' => 'Static FAQ lines', 'default' => '', 'rules' => ['string', 'max:4000'], 'help' => 'One pair per line: question | answer. Matched before published pages and before any model call.'],
+                ],
+            ],
             'navigationUi' => [
                 'label' => 'Navigácia (UI)',
                 'fields' => [
