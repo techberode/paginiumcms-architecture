@@ -18,6 +18,8 @@ final class StreamImapClient implements ImapClientInterface
 
     private int $tag = 0;
 
+    private bool $usable = false;
+
     public function connect(string $host, int $port, string $encryption, string $username, string $password): void
     {
         $host = trim($host);
@@ -33,6 +35,7 @@ final class StreamImapClient implements ImapClientInterface
         }
         stream_set_timeout($stream, 12);
         $this->stream = $stream;
+        $this->usable = true;
         $this->readLine();
 
         if ($encryption === 'tls') {
@@ -50,13 +53,16 @@ final class StreamImapClient implements ImapClientInterface
     {
         $stream = $this->stream;
         if (is_resource($stream)) {
-            try {
-                $this->command('LOGOUT');
-            } catch (\Throwable) {
+            if ($this->usable) {
+                try {
+                    $this->command('LOGOUT');
+                } catch (\Throwable) {
+                }
             }
             fclose($stream);
         }
         $this->stream = null;
+        $this->usable = false;
     }
 
     public function folders(): array
@@ -359,27 +365,18 @@ final class StreamImapClient implements ImapClientInterface
 
     private function commandWithLiteral(string $payload, string $literal): void
     {
-        $stream = $this->stream;
-        if (!is_resource($stream)) {
-            throw new RuntimeException('IMAP is not connected.');
-        }
         $this->tag++;
         $tag = 'A' . $this->tag;
-        // LITERAL+ sends the message in the same write. Waiting for "+" and writing the
-        // body afterwards left the PHP TLS socket blocked for two read timeouts (~24s)
-        // even though Dovecot had already finished the APPEND.
-        if (str_ends_with($payload, '}')) {
-            $payload = substr($payload, 0, -1) . '+}';
-        }
-        $bytes = $tag . ' ' . $payload . "\r\n" . $literal;
-        $written = fwrite($stream, $bytes);
-        if ($written === false || $written < strlen($bytes)) {
-            throw new RuntimeException('IMAP APPEND failed.');
-        }
-        fflush($stream);
+        // RFC 3501: the literal size ends the command line, the server answers "+",
+        // then the octets and a final CRLF finish the command. Omitting that CRLF
+        // leaves Dovecot waiting, and the client burns two read timeouts (~24s).
+        $this->writeAll($tag . ' ' . $payload . "\r\n");
+        $continued = false;
         while (true) {
             $line = $this->readLine();
-            if (str_starts_with($line, '+')) {
+            if (!$continued && str_starts_with($line, '+')) {
+                $this->writeAll($literal . "\r\n");
+                $continued = true;
                 continue;
             }
             if (str_starts_with($line, $tag . ' OK')) {
@@ -396,13 +393,9 @@ final class StreamImapClient implements ImapClientInterface
      */
     private function command(string $payload): array
     {
-        $stream = $this->stream;
-        if (!is_resource($stream)) {
-            throw new RuntimeException('IMAP is not connected.');
-        }
         $this->tag++;
         $tag = 'A' . $this->tag;
-        fwrite($stream, $tag . ' ' . $payload . "\r\n");
+        $this->writeAll($tag . ' ' . $payload . "\r\n");
         $lines = [];
         while (true) {
             $line = $this->readLine();
@@ -426,10 +419,37 @@ final class StreamImapClient implements ImapClientInterface
         }
         $line = fgets($stream);
         if ($line === false) {
+            $this->usable = false;
+            $meta = stream_get_meta_data($stream);
+            if ($meta['timed_out'] === true) {
+                throw new RuntimeException('IMAP read timed out.');
+            }
             throw new RuntimeException('IMAP read failed.');
         }
 
         return rtrim($line, "\r\n");
+    }
+
+    private function writeAll(string $bytes): void
+    {
+        $stream = $this->stream;
+        if (!is_resource($stream)) {
+            throw new RuntimeException('IMAP is not connected.');
+        }
+        $offset = 0;
+        $length = strlen($bytes);
+        while ($offset < $length) {
+            $written = fwrite($stream, substr($bytes, $offset));
+            if ($written === false || $written === 0) {
+                $this->usable = false;
+                throw new RuntimeException('IMAP write failed.');
+            }
+            $offset += $written;
+        }
+        if (!fflush($stream)) {
+            $this->usable = false;
+            throw new RuntimeException('IMAP write failed.');
+        }
     }
 
     private function quote(string $value): string
