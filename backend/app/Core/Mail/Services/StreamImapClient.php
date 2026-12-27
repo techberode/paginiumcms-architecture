@@ -348,16 +348,19 @@ final class StreamImapClient implements ImapClientInterface
         $body = [];
         $capture = false;
         foreach ($lines as $line) {
-            if (str_starts_with($line, '{') || str_contains($line, 'BODY[')) {
+            if (!$capture && (str_starts_with($line, '{') || str_contains($line, 'BODY['))) {
                 $capture = true;
                 continue;
             }
-            if ($capture && (str_starts_with($line, 'A') || str_starts_with($line, ')'))) {
+            if (!$capture) {
+                continue;
+            }
+            // Stop only on the IMAP terminator. A header such as Authentication-Results
+            // starts with "A" and is part of the message, not the tagged reply.
+            if ($line === ')' || preg_match('/^A\d+ (?:OK|NO|BAD)\b/', $line) === 1) {
                 break;
             }
-            if ($capture) {
-                $body[] = $line;
-            }
+            $body[] = $line;
         }
 
         return trim(implode("\n", $body));
@@ -400,6 +403,13 @@ final class StreamImapClient implements ImapClientInterface
         while (true) {
             $line = $this->readLine();
             $lines[] = $line;
+            if (preg_match('/\{(\d+)\}$/', $line, $match) === 1) {
+                $literal = $this->readExact((int) $match[1]);
+                foreach (preg_split("/\r\n|\n|\r/", $literal) ?: [] as $literalLine) {
+                    $lines[] = $literalLine;
+                }
+                continue;
+            }
             if (str_starts_with($line, $tag . ' OK') || str_starts_with($line, $tag . ' NO') || str_starts_with($line, $tag . ' BAD')) {
                 if (!str_starts_with($line, $tag . ' OK')) {
                     throw new RuntimeException('IMAP command failed.');
@@ -428,6 +438,36 @@ final class StreamImapClient implements ImapClientInterface
         }
 
         return rtrim($line, "\r\n");
+    }
+
+    private function readExact(int $length): string
+    {
+        $stream = $this->stream;
+        if (!is_resource($stream)) {
+            throw new RuntimeException('IMAP is not connected.');
+        }
+        if ($length < 1) {
+            return '';
+        }
+        $data = '';
+        while (strlen($data) < $length) {
+            $remaining = $length - strlen($data);
+            if ($remaining < 1) {
+                break;
+            }
+            $chunk = fread($stream, $remaining);
+            if ($chunk === false || $chunk === '') {
+                $this->usable = false;
+                $meta = stream_get_meta_data($stream);
+                if ($meta['timed_out'] === true) {
+                    throw new RuntimeException('IMAP read timed out.');
+                }
+                throw new RuntimeException('IMAP read failed.');
+            }
+            $data .= $chunk;
+        }
+
+        return $data;
     }
 
     private function writeAll(string $bytes): void
